@@ -111,11 +111,13 @@ func NewScanner(reader *bufio.Reader) (*Scanner, error) {
 	return s, nil
 }
 
-func (s *Scanner) parseToken() (*Token, error) {
-
+func (s *Scanner) parseToken() (Token, error) {
+	// fmt.Printf("head={%s}, peek={%s}\n", s.state.Head(), s.state.Peek())
 	switch s.state.Head() {
-	case "", " ", "\r", "\t", "\n":
-		tok := &Token{
+	case "":
+		return Token{}, io.EOF
+	case " ", "\r", "\t", "\n":
+		tok := Token{
 			tokType: TokenTypeIgnore,
 			lexeme:  s.state.Head(),
 			line:    s.currentLine,
@@ -132,70 +134,70 @@ func (s *Scanner) parseToken() (*Token, error) {
 
 	case "(":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeLeftParen,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case ")":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeRightParen,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "{":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeLeftBrace,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "}":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeRightBrace,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case ",":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeComma,
 			lexeme:  ",",
 			line:    s.currentLine,
 		}, nil
 	case ".":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeDot,
 			lexeme:  ".",
 			line:    s.currentLine,
 		}, nil
 	case "-":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeMinus,
 			lexeme:  "-",
 			line:    s.currentLine,
 		}, nil
 	case "+":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypePlus,
 			lexeme:  "+",
 			line:    s.currentLine,
 		}, nil
 	case ";":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeSemicolon,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "*":
 		s.state.Move(1)
-		return &Token{
+		return Token{
 			tokType: TokenTypeStar,
 			lexeme:  "",
 			line:    s.currentLine,
@@ -203,14 +205,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case "!":
 		if s.state.Peek() == "=" {
 			s.state.Move(2)
-			return &Token{
+			return Token{
 				tokType: TokenTypeBangEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
 			s.state.Move(1)
-			return &Token{
+			return Token{
 				tokType: TokenTypeBang,
 				lexeme:  "",
 				line:    s.currentLine,
@@ -219,14 +221,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case "=":
 		if s.state.Peek() == "=" {
 			s.state.Move(2)
-			return &Token{
+			return Token{
 				tokType: TokenTypeEqualEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
 			s.state.Move(1)
-			return &Token{
+			return Token{
 				tokType: TokenTypeEqual,
 				lexeme:  "",
 				line:    s.currentLine,
@@ -235,14 +237,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case "<":
 		if s.state.Peek() == "=" {
 			s.state.Move(2)
-			return &Token{
+			return Token{
 				tokType: TokenTypeLessEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
 			s.state.Move(1)
-			return &Token{
+			return Token{
 				tokType: TokenTypeLess,
 				lexeme:  "",
 				line:    s.currentLine,
@@ -251,14 +253,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case ">":
 		if s.state.Peek() == "=" {
 			s.state.Move(2)
-			return &Token{
+			return Token{
 				tokType: TokenTypeGreaterEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
 			s.state.Move(1)
-			return &Token{
+			return Token{
 				tokType: TokenTypeGreater,
 				lexeme:  "",
 				line:    s.currentLine,
@@ -271,16 +273,16 @@ func (s *Scanner) parseToken() (*Token, error) {
 			s.state.Move(2)
 			block, err := s.parseComment(isBlock)
 			if err != nil {
-				return nil, err
+				return Token{}, err
 			}
-			return &Token{
+			return Token{
 				tokType: TokenTypeComment,
 				lexeme:  block,
 				line:    s.currentLine,
 			}, nil
 
 		} else {
-			return &Token{
+			return Token{
 				tokType: TokenTypeSlash,
 				lexeme:  "",
 				line:    s.currentLine,
@@ -289,10 +291,10 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case "\"": // String literals
 		stringLit, err := s.parseString()
 		if err != nil {
-			return nil, err
+			return Token{}, err
 		}
 
-		return &Token{
+		return Token{
 			tokType: TokenTypeString,
 			lexeme:  stringLit,
 			line:    s.currentLine,
@@ -300,10 +302,10 @@ func (s *Scanner) parseToken() (*Token, error) {
 	case "0", "1", "2", "3", "4", "5", "6", "7", "8", "9":
 		num, err := s.parseNumber()
 		if err != nil {
-			return nil, err
+			return Token{}, err
 		}
 
-		return &Token{
+		return Token{
 			tokType: TokenTypeNumber,
 			lexeme:  num,
 			line:    s.currentLine,
@@ -311,7 +313,7 @@ func (s *Scanner) parseToken() (*Token, error) {
 	default:
 		lexeme, err := s.parseIdentifier()
 		if err != nil {
-			return nil, err
+			return Token{}, err
 		}
 
 		tokType, is_keyword := keywords[lexeme]
@@ -319,7 +321,7 @@ func (s *Scanner) parseToken() (*Token, error) {
 			tokType = TokenTypeIdentifier
 		}
 
-		return &Token{
+		return Token{
 			tokType: tokType,
 			lexeme:  lexeme,
 			line:    s.currentLine,
@@ -333,8 +335,12 @@ func (s *Scanner) parseComment(isBlock bool) (string, error) {
 	for {
 		c, err := s.state.GetNext()
 
-		if err != nil && err != io.EOF {
-			return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing comment"))
+		if err != nil {
+			if errors.Is(err, io.EOF){
+				break
+			} else {
+				return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing comment"))
+			}
 		}
 
 		if isBlock && c == "*" && s.state.Peek() == "/" {
@@ -347,11 +353,6 @@ func (s *Scanner) parseComment(isBlock bool) (string, error) {
 		}
 
 		builder.WriteString(c)
-
-		if err == io.EOF {
-			break
-		}
-
 	}
 
 	return builder.String(), nil
@@ -364,6 +365,10 @@ func (s *Scanner) parseIdentifier() (string, error) {
 	for {
 		c, err := s.state.GetNext()
 		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+
+			}
 			return "", reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing identifier")
 		}
 
@@ -389,11 +394,13 @@ func (s *Scanner) parseNumber() (string, error) {
 	builder.WriteString(s.state.Head())
 
 	alreadyHasPeriod := s.state.Head() == "."
-
 	for {
 		c, err := s.state.GetNext()
 
 		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
 			return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing number"))
 		}
 
@@ -412,7 +419,6 @@ func (s *Scanner) parseNumber() (string, error) {
 		builder.WriteString(c)
 	}
 
-	// log.Printf("parse number: c %s, n %s, numstr %s", s.currChar, s.nextChar, numStr)
 	return builder.String(), nil
 }
 
@@ -421,12 +427,13 @@ func (s *Scanner) parseString() (string, error) {
 
 	for {
 		c, err := s.state.GetNext()
+		// fmt.Printf("char {%s}, error {%+v}\n", c, err)
 
-		if err == io.EOF {
-			return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "unterminated string."))
-		}
 
 		if err != nil {
+			if errors.Is(err, io.EOF){
+				return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "unterminated string. Last character read"))
+			}
 			return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing string"))
 		}
 
@@ -436,32 +443,37 @@ func (s *Scanner) parseString() (string, error) {
 			break
 		}
 
+		if c ==  "\n" {
+			s.currentColumn = 0
+		}
+
 		builder.WriteString(c)
 	}
 
 	return builder.String(), nil
 }
 
-func (s *Scanner) Scan() (*Token, error) {
+func (s *Scanner) Scan() (Token, error) {
+	// log.Printf("Scan() {%s} -> {%s}", s.state.Head(), s.state.Peek())
+
 	tok, err := s.parseToken()
 	if err != nil {
-		return nil, err
+		return Token{}, err
 	}
 
 	return tok, nil
 
 }
 
-func (s *Scanner) ScanAll() ([]*Token, error) {
-	tokens := []*Token{}
+func (s *Scanner) ScanAll() ([]Token, error) {
+	tokens := []Token{}
 	for {
 		tok, err := s.Scan()
-
-		if err == io.EOF {
-			break
-		}
-
-		if err != nil && err != io.EOF {
+		
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
 			return nil, err
 		}
 

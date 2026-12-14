@@ -42,15 +42,23 @@ func (s *ScannerState) Peek() string {
 
 func (s *ScannerState) GetNext() (string, error) {
 
+	s.head = s.next
 	r, _, err := s.reader.ReadRune()
-	if err != nil && err != io.EOF {
+	if err != nil {
+		if err == io.EOF {
+			s.next = ""
+			// check if we still have one last char in the buffer
+			if s.head == "" {
+				return "", io.EOF
+			}
+			return s.head, nil
+		}
+		
 		return "", errors.Join(err, fmt.Errorf("failed to read next character from reader"))
 	}
 
-	s.head = s.next
 	s.next = string(r)
-
-	return s.head, err // err is only io.EOF here
+	return s.head, nil 
 }
 
 func (s *ScannerState) Move(n int) {

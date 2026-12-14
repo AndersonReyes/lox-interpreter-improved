@@ -17,7 +17,7 @@ const (
 )
 
 func runFile(file string) {
-	fmt.Printf("Running file %s\n", file)
+	log.Printf("Running file %s\n", file)
 	f, err := os.OpenFile(file, os.O_RDONLY, 0444)
 
 	if err != nil {
@@ -27,7 +27,7 @@ func runFile(file string) {
 	reader := bufio.NewReader(f)
 	scanner, err := lox.NewScanner(reader)
 	if err != nil {
-		log.Fatalf("failed to init scanner: %s", err)
+		log.Fatalf("failed to init scanner: {%+v}", err)
 
 	}
 
