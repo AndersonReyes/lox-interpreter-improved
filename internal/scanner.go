@@ -440,6 +440,8 @@ func (s *Scanner) parseString() (string, error) {
 		//log.Printf("string] c={%s}, nextcurrent={%s}, line: %d\n", s.currChar, s.nextChar, s.currentLine)
 
 		if c == "\"" {
+			// consume closing quote
+			s.state.Move(1)
 			break
 		}
 
