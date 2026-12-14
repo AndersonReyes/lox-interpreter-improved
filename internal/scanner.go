@@ -126,75 +126,75 @@ func (s *Scanner) parseToken() (*Token, error) {
 			s.currentColumn = 1
 		}
 
-		s.state.Skip(1)
+		s.state.Move(1)
 
 		return tok, nil
 
 	case "(":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeLeftParen,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case ")":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeRightParen,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "{":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeLeftBrace,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "}":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeRightBrace,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case ",":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeComma,
 			lexeme:  ",",
 			line:    s.currentLine,
 		}, nil
 	case ".":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeDot,
 			lexeme:  ".",
 			line:    s.currentLine,
 		}, nil
 	case "-":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeMinus,
 			lexeme:  "-",
 			line:    s.currentLine,
 		}, nil
 	case "+":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypePlus,
 			lexeme:  "+",
 			line:    s.currentLine,
 		}, nil
 	case ";":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeSemicolon,
 			lexeme:  "",
 			line:    s.currentLine,
 		}, nil
 	case "*":
-		s.state.Skip(1)
+		s.state.Move(1)
 		return &Token{
 			tokType: TokenTypeStar,
 			lexeme:  "",
@@ -202,14 +202,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 		}, nil
 	case "!":
 		if s.state.Peek() == "=" {
-			s.state.Skip(2)
+			s.state.Move(2)
 			return &Token{
 				tokType: TokenTypeBangEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
-			s.state.Skip(1)
+			s.state.Move(1)
 			return &Token{
 				tokType: TokenTypeBang,
 				lexeme:  "",
@@ -218,14 +218,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 		}
 	case "=":
 		if s.state.Peek() == "=" {
-			s.state.Skip(2)
+			s.state.Move(2)
 			return &Token{
 				tokType: TokenTypeEqualEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
-			s.state.Skip(1)
+			s.state.Move(1)
 			return &Token{
 				tokType: TokenTypeEqual,
 				lexeme:  "",
@@ -234,14 +234,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 		}
 	case "<":
 		if s.state.Peek() == "=" {
-			s.state.Skip(2)
+			s.state.Move(2)
 			return &Token{
 				tokType: TokenTypeLessEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
-			s.state.Skip(1)
+			s.state.Move(1)
 			return &Token{
 				tokType: TokenTypeLess,
 				lexeme:  "",
@@ -250,14 +250,14 @@ func (s *Scanner) parseToken() (*Token, error) {
 		}
 	case ">":
 		if s.state.Peek() == "=" {
-			s.state.Skip(2)
+			s.state.Move(2)
 			return &Token{
 				tokType: TokenTypeGreaterEqual,
 				lexeme:  "",
 				line:    s.currentLine,
 			}, nil
 		} else {
-			s.state.Skip(1)
+			s.state.Move(1)
 			return &Token{
 				tokType: TokenTypeGreater,
 				lexeme:  "",
@@ -268,7 +268,7 @@ func (s *Scanner) parseToken() (*Token, error) {
 		// Handle comments
 		if s.state.Peek() == "/" || s.state.Peek() == "*" {
 			isBlock := s.state.Peek() == "*"
-			s.state.Skip(2)
+			s.state.Move(2)
 			block, err := s.parseComment(isBlock)
 			if err != nil {
 				return nil, err
@@ -338,7 +338,7 @@ func (s *Scanner) parseComment(isBlock bool) (string, error) {
 		}
 
 		if isBlock && c == "*" && s.state.Peek() == "/" {
-			s.state.Skip(2)
+			s.state.Move(2)
 			break
 		}
 

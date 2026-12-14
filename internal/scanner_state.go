@@ -53,7 +53,7 @@ func (s *ScannerState) GetNext() (string, error) {
 	return s.head, err // err is only io.EOF here
 }
 
-func (s *ScannerState) Skip(n int) {
+func (s *ScannerState) Move(n int) {
 
 	for range n {
 		_, _ = s.GetNext()
