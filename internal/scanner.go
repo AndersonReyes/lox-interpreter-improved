@@ -336,7 +336,7 @@ func (s *Scanner) parseComment(isBlock bool) (string, error) {
 		c, err := s.state.GetNext()
 
 		if err != nil {
-			if errors.Is(err, io.EOF){
+			if errors.Is(err, io.EOF) {
 				break
 			} else {
 				return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing comment"))
@@ -429,9 +429,8 @@ func (s *Scanner) parseString() (string, error) {
 		c, err := s.state.GetNext()
 		// fmt.Printf("char {%s}, error {%+v}\n", c, err)
 
-
 		if err != nil {
-			if errors.Is(err, io.EOF){
+			if errors.Is(err, io.EOF) {
 				return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "unterminated string. Last character read"))
 			}
 			return "", errors.Join(err, reportError(s.currentLine, s.currentColumn, builder.String(), "error parsing string"))
@@ -445,7 +444,7 @@ func (s *Scanner) parseString() (string, error) {
 			break
 		}
 
-		if c ==  "\n" {
+		if c == "\n" {
 			s.currentColumn = 0
 		}
 
@@ -471,7 +470,7 @@ func (s *Scanner) ScanAll() ([]Token, error) {
 	tokens := []Token{}
 	for {
 		tok, err := s.Scan()
-		
+
 		if err != nil {
 			if errors.Is(err, io.EOF) {
 				break

@@ -53,12 +53,12 @@ func (s *ScannerState) GetNext() (string, error) {
 			}
 			return s.head, nil
 		}
-		
+
 		return "", errors.Join(err, fmt.Errorf("failed to read next character from reader"))
 	}
 
 	s.next = string(r)
-	return s.head, nil 
+	return s.head, nil
 }
 
 func (s *ScannerState) Move(n int) {
