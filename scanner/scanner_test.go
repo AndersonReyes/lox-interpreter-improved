@@ -203,7 +203,11 @@ func TestIdentifiers(t *testing.T) {
 }
 
 func TestKeywords(t *testing.T) {
-	kws := slices.Collect(maps.Keys(keywords))
+	rawKws := slices.Collect(maps.Keys(keywords))
+	var kws = []string{}
+	for _, kw := range rawKws {
+		kws = append(kws, string(kw))
+	}
 	txt := strings.Join(kws, "\n")
 	r := bufio.NewReader(strings.NewReader(txt))
 	scanner, err := NewScanner(r)
@@ -221,7 +225,7 @@ func TestKeywords(t *testing.T) {
 
 	for i, got := range tokens {
 		want := Token{
-			tokType: keywords[kws[i]],
+			tokType: rawKws[i],
 			lexeme:  kws[i],
 			line:    i + 1,
 		}

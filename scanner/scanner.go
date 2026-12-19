@@ -16,76 +16,71 @@ var digitOrPeriod = regexp.MustCompile(`^[0-9\.]`)
 type TokenType string
 
 const (
-	TokenTypeLeftParen  = "("
-	TokenTypeRightParen = ")"
-	TokenTypeLeftBrace  = "{"
-	TokenTypeRightBrace = "}"
-	TokenTypeComma      = "Comma"
-	TokenTypeDot        = "Period"
-	TokenTypeMinus      = "Minus"
-	TokenTypePlus       = "Plus"
-	TokenTypeSemicolon  = ";"
-	TokenTypeSlash      = "/"
-	TokenTypeStar       = "*"
-
-	TokenTypeBang         = "!"
-	TokenTypeBangEqual    = "!="
-	TokenTypeEqual        = "="
-	TokenTypeEqualEqual   = "=="
-	TokenTypeGreater      = ">"
-	TokenTypeGreaterEqual = ">="
-	TokenTypeLess         = "<"
-	TokenTypeLessEqual    = "<="
-
-	TokenTypeIdentifier   = "Identifier"
-	TokenTypeString       = "TypeString"
-	TokenTypeNumber       = "TypeNumber"
-	TokenTypeQuestionMark = "?"
-
+	TokenTypeLeftParen    TokenType = "("
+	TokenTypeRightParen   TokenType = ")"
+	TokenTypeLeftBrace    TokenType = "{"
+	TokenTypeRightBrace   TokenType = "}"
+	TokenTypeComma        TokenType = "Comma"
+	TokenTypeDot          TokenType = "Period"
+	TokenTypeMinus        TokenType = "Minus"
+	TokenTypePlus         TokenType = "Plus"
+	TokenTypeSemicolon    TokenType = ";"
+	TokenTypeSlash        TokenType = "/"
+	TokenTypeStar         TokenType = "*"
+	TokenTypeBang         TokenType = "!"
+	TokenTypeBangEqual    TokenType = "!="
+	TokenTypeEqual        TokenType = "="
+	TokenTypeEqualEqual   TokenType = "=="
+	TokenTypeGreater      TokenType = ">"
+	TokenTypeGreaterEqual TokenType = ">="
+	TokenTypeLess         TokenType = "<"
+	TokenTypeLessEqual    TokenType = "<="
+	TokenTypeIdentifier   TokenType = "Identifier"
+	TokenTypeString       TokenType = "TypeString"
+	TokenTypeNumber       TokenType = "TypeNumber"
+	TokenTypeQuestionMark TokenType = "?"
 	// KEYWORDS
-	TokenTypeAnd    = "and"
-	TokenTypeClass  = "class"
-	TokenTypeElse   = "else"
-	TokenTypeFalse  = "false"
-	TokenTypeFun    = "fun"
-	TokenTypeFor    = "for"
-	TokenTypeIf     = "if"
-	TokenTypeNil    = "nil"
-	TokenTypeOr     = "or"
-	TokenTypePrint  = "print"
-	TokenTypeReturn = "return"
-	TokenTypeSuper  = "super"
-	TokenTypeThis   = "this"
-	TokenTypeTrue   = "true"
-	TokenTypeVar    = "var"
-	TokenTypeWhile  = "while"
-
+	TokenTypeAnd    TokenType = "and"
+	TokenTypeClass  TokenType = "class"
+	TokenTypeElse   TokenType = "else"
+	TokenTypeFalse  TokenType = "false"
+	TokenTypeFun    TokenType = "fun"
+	TokenTypeFor    TokenType = "for"
+	TokenTypeIf     TokenType = "if"
+	TokenTypeNil    TokenType = "nil"
+	TokenTypeOr     TokenType = "or"
+	TokenTypePrint  TokenType = "print"
+	TokenTypeReturn TokenType = "return"
+	TokenTypeSuper  TokenType = "super"
+	TokenTypeThis   TokenType = "this"
+	TokenTypeTrue   TokenType = "true"
+	TokenTypeVar    TokenType = "var"
+	TokenTypeWhile  TokenType = "while"
 	// to detect errors / invalid tokens
-	TokenTypeUnrecognized = "Unknown"
-
-	TokenTypeComment = "Comment"
-	TokenTypeIgnore  = "IgnoreThisChar"
-	TokenTypeEof     = "Eof"
-	TokenTypeNewLine = "\\n"
+	TokenTypeUnrecognized TokenType = "Unknown"
+	TokenTypeComment      TokenType = "Comment"
+	TokenTypeIgnore       TokenType = "IgnoreThisChar"
+	TokenTypeEof          TokenType = "Eof"
+	TokenTypeNewLine      TokenType = "\\n"
 )
 
-var keywords = map[string]TokenType{
-	TokenTypeAnd:    TokenTypeAnd,
-	TokenTypeClass:  TokenTypeClass,
-	TokenTypeElse:   TokenTypeElse,
-	TokenTypeFalse:  TokenTypeFalse,
-	TokenTypeFun:    TokenTypeFun,
-	TokenTypeFor:    TokenTypeFor,
-	TokenTypeIf:     TokenTypeIf,
-	TokenTypeNil:    TokenTypeNil,
-	TokenTypeOr:     TokenTypeOr,
-	TokenTypePrint:  TokenTypePrint,
-	TokenTypeReturn: TokenTypeReturn,
-	TokenTypeSuper:  TokenTypeSuper,
-	TokenTypeThis:   TokenTypeThis,
-	TokenTypeTrue:   TokenTypeTrue,
-	TokenTypeVar:    TokenTypeVar,
-	TokenTypeWhile:  TokenTypeWhile,
+var keywords = map[TokenType]struct{}{
+	TokenTypeAnd:    struct{}{},
+	TokenTypeClass:  struct{}{},
+	TokenTypeElse:   struct{}{},
+	TokenTypeFalse:  struct{}{},
+	TokenTypeFun:    struct{}{},
+	TokenTypeFor:    struct{}{},
+	TokenTypeIf:     struct{}{},
+	TokenTypeNil:    struct{}{},
+	TokenTypeOr:     struct{}{},
+	TokenTypePrint:  struct{}{},
+	TokenTypeReturn: struct{}{},
+	TokenTypeSuper:  struct{}{},
+	TokenTypeThis:   struct{}{},
+	TokenTypeTrue:   struct{}{},
+	TokenTypeVar:    struct{}{},
+	TokenTypeWhile:  struct{}{},
 }
 
 type Token struct {
@@ -316,7 +311,8 @@ func (s *Scanner) parseToken() (Token, error) {
 			return Token{}, err
 		}
 
-		tokType, is_keyword := keywords[lexeme]
+		tokType := TokenType(lexeme)
+		_, is_keyword := keywords[tokType]
 		if !is_keyword {
 			tokType = TokenTypeIdentifier
 		}

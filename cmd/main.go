@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	lox "github.com/andersonreyes/lox/internal"
+	lox "github.com/andersonreyes/lox/scanner"
 )
 
 type builtInCommand = string
